@@ -20,6 +20,8 @@ type Item = {
   updated_at?: string;
 };
 
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+
 export default function ProfilePage() {
   const router = useRouter();
   const [token, setToken] = useState("");
@@ -114,8 +116,14 @@ export default function ProfilePage() {
     setItemsMessage("");
     setIsFetchingItems(true);
 
+    if (!BASE_URL) {
+      setItemsMessage("Missing NEXT_PUBLIC_BASE_URL environment variable.");
+      setIsFetchingItems(false);
+      return;
+    }
+
     try {
-      const response = await fetch("http://localhost:5000/api/items", {
+      const response = await fetch(`${BASE_URL}/api/items`, {
         headers: {
           Authorization: `Bearer ${authToken}`,
         },
@@ -152,8 +160,14 @@ export default function ProfilePage() {
       company_id: companyId,
     };
 
+    if (!BASE_URL) {
+      setMessage("Missing NEXT_PUBLIC_BASE_URL environment variable.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      const response = await fetch("http://localhost:5000/api/items", {
+      const response = await fetch(`${BASE_URL}/api/items`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

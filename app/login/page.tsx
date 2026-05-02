@@ -35,6 +35,8 @@ const registerSchema = loginSchema.extend({
     .regex(/^[a-zA-Z\s'-]+$/, "Name can only contain letters, spaces, ' and -."),
 });
 
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+
 export default function LoginPage() {
   const router = useRouter();
   const [isSignUp, setIsSignUp] = useState(false);
@@ -144,9 +146,14 @@ export default function LoginPage() {
           password: formValues.password,
         };
 
+    if (!BASE_URL) {
+      setMessage("Missing NEXT_PUBLIC_BASE_URL environment variable.");
+      return;
+    }
+
     const endpoint = isSignUp
-      ? "http://localhost:5000/api/register"
-      : "http://localhost:5000/api/login";
+      ? `${BASE_URL}/api/register`
+      : `${BASE_URL}/api/login`;
 
     try {
       const response = await fetch(endpoint, {
